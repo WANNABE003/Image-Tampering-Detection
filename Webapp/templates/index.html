@@ -1,0 +1,657 @@
+{% extends "base.html" %}
+
+{% block title %}Image Tampering Detector{% endblock %}
+
+{% block styles %}
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, rgba(44, 62, 80, 0.95) 0%, rgba(52, 73, 94, 0.95) 100%),
+                url('https://images.unsplash.com/photo-1609921212029-bb5a28e60960?q=80&w=2052') center/cover no-repeat fixed;
+    color: #ecf0f1;
+    min-height: 100vh;
+  }
+
+  .navbar {
+    background-color: #1a1a1a;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+
+  .logo { font-size: 1.2rem; font-weight: 600; }
+
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: #b0b0b0; text-decoration: none; transition: color 0.3s; }
+  .nav-links a:hover { color: #fff; }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 3rem 2rem; }
+  .hero { text-align: center; margin-bottom: 2rem; }
+  .hero h1 {
+    font-size: 2.5rem;
+    color: #ecf0f1;
+    font-weight: 800;
+    letter-spacing: 0;
+    text-shadow: 0 6px 22px rgba(0,0,0,0.22);
+  }
+
+  .upload-section {
+    background: rgba(37, 54, 70, 0.94);
+    backdrop-filter: blur(10px);
+    border-radius: 18px;
+    padding: 3rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .upload-area {
+    border: 1px dashed rgba(125, 169, 200, 0.62);
+    border-radius: 16px;
+    padding: 3rem 2rem;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(66, 91, 113, 0.74), rgba(42, 61, 80, 0.74));
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .upload-area:hover { border-color: #4db7ff; background-color: rgba(61, 83, 104, 0.9); }
+  .upload-area.dragover { border-color: #4db7ff; background-color: rgba(61, 83, 104, 0.9); transform: scale(1.01); }
+
+  .upload-icon {
+    width: 80px; height: 80px; margin: 0 auto 1rem;
+    background: rgba(255,255,255,0.1); border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .upload-icon svg { width: 50px; height: 50px; stroke: #ecf0f1; }
+
+  .upload-btn {
+    background: linear-gradient(135deg, #3aa8f5, #227fbd);
+    color: white;
+    padding: 0.75rem 2rem;
+    border: none;
+    border-radius: 9px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 22px rgba(20, 119, 185, 0.28);
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-top: 1rem;
+  }
+  .upload-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 28px rgba(20, 119, 185, 0.36);
+  }
+  #file-input { display: none; }
+
+  .loading { text-align: center; padding: 2rem; display: none; }
+  .spinner {
+    border: 4px solid #546e7a;
+    border-top: 4px solid #3498db;
+    border-radius: 50%;
+    width: 50px; height: 50px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+  }
+  @keyframes spin { 0% { transform: rotate(0deg);} 100% { transform: rotate(360deg);} }
+
+  .fun-fact-section {
+    background: rgba(22, 35, 47, 0.46);
+    backdrop-filter: blur(5px);
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .fun-fact-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  .fun-fact-section h3 { color: #3498db; margin-bottom: 0.75rem; font-size: 1.2rem; }
+  .fun-fact-section p { color: #bdc3c7; font-size: 0.95rem; line-height: 1.6; margin: 0 auto; }
+
+  .preview-container { margin-top: 2rem; display: none; }
+
+  .comparison-container-4 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .image-box {
+    background: linear-gradient(180deg, #33485c 0%, #2b4053 100%);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 0.85rem;
+    text-align: center;
+    box-shadow: 0 14px 28px rgba(0,0,0,0.16);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .image-box:hover {
+    transform: translateY(-2px);
+    border-color: rgba(52,152,219,0.45);
+    box-shadow: 0 18px 34px rgba(0,0,0,0.22);
+  }
+
+  .image-box h3 {
+    color: #45b7ff;
+    margin-bottom: 0.75rem;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    font-weight: 800;
+  }
+
+  .image-viewer {
+    width: 100%;
+    height: 360px;
+    overflow: auto;
+    border-radius: 10px;
+    background:
+      linear-gradient(45deg, rgba(255,255,255,0.035) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(255,255,255,0.035) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.035) 75%),
+      linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.035) 75%),
+      #213344;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    background-size: 20px 20px;
+    border: 1px solid rgba(255,255,255,0.08);
+    cursor: grab;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    user-select: none;
+  }
+
+  .image-viewer.dragging {
+    cursor: grabbing;
+  }
+
+  .image-viewer::-webkit-scrollbar {
+    display: none;
+  }
+
+  .image-box img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 360px;
+    margin: 0 auto;
+    object-fit: contain;
+    border-radius: 9px;
+    background-color: #1f3142;
+    transition: width 0.2s ease;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .image-box img.zoomed {
+    max-height: none;
+    margin: 0;
+  }
+
+  .zoom-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+    color: #c8d6e2;
+  }
+
+  .zoom-btn {
+    min-width: 30px;
+    height: 30px;
+    padding: 0 0.65rem;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 7px;
+    background-color: rgba(24, 38, 52, 0.78);
+    color: #ecf0f1;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+  }
+
+  .zoom-btn:hover {
+    background-color: #2f516a;
+    border-color: #3498db;
+    transform: translateY(-1px);
+  }
+
+  .zoom-value {
+    min-width: 58px;
+    color: #d9e6ef;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 0.35rem 0.5rem;
+    border-radius: 999px;
+    background-color: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .result {
+    background: linear-gradient(180deg, #33485c 0%, #2a4053 100%);
+    padding: 1.5rem;
+    border-radius: 14px;
+    margin-top: 0.5rem;
+    border: 1px solid rgba(255,255,255,0.09);
+    box-shadow: 0 14px 30px rgba(0,0,0,0.18);
+  }
+
+  .result h3 { color: #45b7ff; margin-bottom: 1rem; font-size: 1.2rem; }
+  .result p { margin-bottom: 0.6rem; line-height: 1.6; }
+  .muted { color: #95a5a6; font-size: 0.92rem; margin-top: 0.8rem; }
+
+  .badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    font-weight: 700;
+  }
+
+  @media (max-width: 900px) {
+    .comparison-container-4 { grid-template-columns: 1fr; }
+    .nav-links { gap: 1rem; font-size: 0.9rem; }
+    .hero h1 { font-size: 2rem; }
+    .upload-section { padding: 2rem 1rem; }
+  }
+
+  .site-footer {
+    margin-top: 3rem;
+    background-color: #111;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding: 1.6rem 1rem;
+    text-align: center;
+  }
+
+  .footer-container { max-width: 1200px; margin: 0 auto; }
+
+  .site-footer p {
+    color: #95a5a6;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .footer-note {
+    margin-top: 0.4rem;
+    font-style: italic;
+    opacity: 0.85;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  <div class="container">
+    <div class="hero">
+      <h1>Image Tampering Detector</h1>
+    </div>
+
+    <div class="upload-section">
+      <div class="upload-area" id="upload-area">
+        <div class="upload-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a 1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+          </svg>
+        </div>
+
+        <input type="file" id="file-input" accept="image/*" />
+        <button class="upload-btn" onclick="document.getElementById('file-input').click()">Upload Image</button>
+      </div>
+
+      <div class="fun-fact-section">
+        <div class="fun-fact-icon">💡</div>
+        <h3>Did You Know?</h3>
+        <p id="fun-fact">
+          The first digitally manipulated photograph dates back to the 1860s, when photographer Henry Peach Robinson combined multiple negatives to create composite images!
+        </p>
+      </div>
+
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p style="margin-top: 1rem;">Analyzing image...</p>
+      </div>
+
+      <div class="preview-container" id="preview-container">
+        <div class="comparison-container-4">
+          <div class="image-box">
+            <h3>Original Image</h3>
+            <div class="image-viewer">
+              <img id="original-image" class="zoomable-image" src="" alt="Original" />
+            </div>
+            <div class="zoom-controls" data-target="original-image">
+              <button class="zoom-btn" type="button" data-action="out" title="Zoom out">-</button>
+              <span class="zoom-value">100%</span>
+              <button class="zoom-btn" type="button" data-action="in" title="Zoom in">+</button>
+              <button class="zoom-btn" type="button" data-action="reset" title="Reset zoom">1x</button>
+            </div>
+          </div>
+          <div class="image-box">
+            <h3>ELA Analysis</h3>
+            <div class="image-viewer">
+              <img id="ela-image" class="zoomable-image" src="" alt="ELA" />
+            </div>
+            <div class="zoom-controls" data-target="ela-image">
+              <button class="zoom-btn" type="button" data-action="out" title="Zoom out">-</button>
+              <span class="zoom-value">100%</span>
+              <button class="zoom-btn" type="button" data-action="in" title="Zoom in">+</button>
+              <button class="zoom-btn" type="button" data-action="reset" title="Reset zoom">1x</button>
+            </div>
+          </div>
+          <div class="image-box">
+            <h3>Noise Residual</h3>
+            <div class="image-viewer">
+              <img id="noise-image" class="zoomable-image" src="" alt="Noise Residual" />
+            </div>
+            <div class="zoom-controls" data-target="noise-image">
+              <button class="zoom-btn" type="button" data-action="out" title="Zoom out">-</button>
+              <span class="zoom-value">100%</span>
+              <button class="zoom-btn" type="button" data-action="in" title="Zoom in">+</button>
+              <button class="zoom-btn" type="button" data-action="reset" title="Reset zoom">1x</button>
+            </div>
+          </div>
+          <div class="image-box">
+            <h3>ELA + Noise Heatmap Overlay</h3>
+            <div class="image-viewer">
+              <img id="overlay-image" class="zoomable-image" src="" alt="Heatmap Overlay" />
+            </div>
+            <div class="zoom-controls" data-target="overlay-image">
+              <button class="zoom-btn" type="button" data-action="out" title="Zoom out">-</button>
+              <span class="zoom-value">100%</span>
+              <button class="zoom-btn" type="button" data-action="in" title="Zoom in">+</button>
+              <button class="zoom-btn" type="button" data-action="reset" title="Reset zoom">1x</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="result" id="result"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let uploadedFilename = "image";
+    const fileInput = document.getElementById('file-input');
+    const uploadArea = document.getElementById('upload-area');
+    const previewContainer = document.getElementById('preview-container');
+
+    const originalImage = document.getElementById('original-image');
+    const elaImage = document.getElementById('ela-image');
+    const noiseImage = document.getElementById('noise-image');
+    const overlayImage = document.getElementById('overlay-image');
+
+    const resultDiv = document.getElementById('result');
+    const loading = document.getElementById('loading');
+    const zoomLevels = {};
+    const minZoom = 1;
+    const maxZoom = 3;
+    const zoomStep = 0.25;
+
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.classList.remove('dragover');
+      const files = e.dataTransfer.files;
+      if (files.length > 0) uploadFile(files[0]);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) uploadFile(e.target.files[0]);
+    });
+
+    function setImageZoom(imageId, zoom, pointerEvent = null) {
+      const image = document.getElementById(imageId);
+      const viewer = image.closest('.image-viewer');
+      const controls = document.querySelector(`.zoom-controls[data-target="${imageId}"]`);
+      const zoomValue = controls ? controls.querySelector('.zoom-value') : null;
+      const previousZoom = zoomLevels[imageId] || 1;
+      let relativeX = 0.5;
+      let relativeY = 0.5;
+
+      if (viewer && pointerEvent) {
+        const rect = viewer.getBoundingClientRect();
+        const pointerX = pointerEvent.clientX - rect.left;
+        const pointerY = pointerEvent.clientY - rect.top;
+        relativeX = (viewer.scrollLeft + pointerX) / Math.max(viewer.scrollWidth, 1);
+        relativeY = (viewer.scrollTop + pointerY) / Math.max(viewer.scrollHeight, 1);
+      }
+
+      zoomLevels[imageId] = Math.min(maxZoom, Math.max(minZoom, zoom));
+      image.style.width = `${zoomLevels[imageId] * 100}%`;
+      image.classList.toggle('zoomed', zoomLevels[imageId] > 1);
+
+      if (zoomValue) {
+        zoomValue.textContent = `${Math.round(zoomLevels[imageId] * 100)}%`;
+      }
+
+      if (viewer && pointerEvent && zoomLevels[imageId] !== previousZoom) {
+        requestAnimationFrame(() => {
+          const rect = viewer.getBoundingClientRect();
+          viewer.scrollLeft = (relativeX * viewer.scrollWidth) - (pointerEvent.clientX - rect.left);
+          viewer.scrollTop = (relativeY * viewer.scrollHeight) - (pointerEvent.clientY - rect.top);
+        });
+      }
+    }
+
+    function resetAllZooms() {
+      ['original-image', 'ela-image', 'noise-image', 'overlay-image'].forEach((imageId) => {
+        setImageZoom(imageId, 1);
+      });
+    }
+
+    document.querySelectorAll('.zoom-controls').forEach((controls) => {
+      controls.addEventListener('click', (event) => {
+        const button = event.target.closest('button');
+        if (!button) return;
+
+        const imageId = controls.dataset.target;
+        const currentZoom = zoomLevels[imageId] || 1;
+
+        if (button.dataset.action === 'in') {
+          setImageZoom(imageId, currentZoom + zoomStep);
+        } else if (button.dataset.action === 'out') {
+          setImageZoom(imageId, currentZoom - zoomStep);
+        } else {
+          setImageZoom(imageId, 1);
+        }
+      });
+    });
+
+    document.querySelectorAll('.image-viewer').forEach((viewer) => {
+      viewer.addEventListener('wheel', (event) => {
+        const image = viewer.querySelector('.zoomable-image');
+        if (!image) return;
+
+        event.preventDefault();
+        const currentZoom = zoomLevels[image.id] || 1;
+        const nextZoom = event.deltaY < 0 ? currentZoom + zoomStep : currentZoom - zoomStep;
+        setImageZoom(image.id, nextZoom, event);
+      }, { passive: false });
+
+      let isDragging = false;
+      let startX = 0;
+      let startY = 0;
+      let scrollLeft = 0;
+      let scrollTop = 0;
+
+      viewer.addEventListener('mousedown', (event) => {
+        const image = viewer.querySelector('.zoomable-image');
+        if (!image || (zoomLevels[image.id] || 1) <= 1) return;
+
+        isDragging = true;
+        viewer.classList.add('dragging');
+        startX = event.pageX;
+        startY = event.pageY;
+        scrollLeft = viewer.scrollLeft;
+        scrollTop = viewer.scrollTop;
+      });
+
+      viewer.addEventListener('mousemove', (event) => {
+        if (!isDragging) return;
+
+        event.preventDefault();
+        viewer.scrollLeft = scrollLeft - (event.pageX - startX);
+        viewer.scrollTop = scrollTop - (event.pageY - startY);
+      });
+
+      ['mouseup', 'mouseleave'].forEach((eventName) => {
+        viewer.addEventListener(eventName, () => {
+          isDragging = false;
+          viewer.classList.remove('dragging');
+        });
+      });
+    });
+
+    
+    function downloadResultsPDF() {
+      const node = document.getElementById('preview-container');
+      
+
+      if (!node || node.style.display === 'none') {
+        alert('No results to download yet. Please analyze an image first.');
+        return;
+      }
+
+      const oldBg = node.style.backgroundColor;
+      if (!oldBg || oldBg === 'transparent') {
+        node.style.backgroundColor = '#2c3e50';
+      }
+
+      html2canvas(node, { scale: 1 }).then(canvas => {
+        const imgData = canvas.toDataURL('image/jpeg', 0.75);
+
+        const { jsPDF } = window.jspdf;
+
+        const pdf = new jsPDF({
+          orientation: 'portrait',
+          unit: 'pt',
+          format: 'a4'
+        });
+
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+
+        const imgWidth = pageWidth - 40;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+        let y = 20;
+
+        // If content is taller than one page → auto paginate
+        if (imgHeight > pageHeight - 40) {
+          let heightLeft = imgHeight;
+          let position = y;
+
+          while (heightLeft > 0) {
+            pdf.addImage(imgData, 'JPEG', 20, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+            position -= pageHeight;
+
+            if (heightLeft > 0) pdf.addPage();
+          }
+        } else {
+          pdf.addImage(imgData, 'JPEG', 20, y, imgWidth, imgHeight);
+        }
+
+        pdf.save(`tampering_analysis_report_${uploadedFilename}.pdf`);
+
+        node.style.backgroundColor = oldBg;
+      }).catch(err => {
+        node.style.backgroundColor = oldBg;
+        alert('Download failed: ' + err.message);
+      });
+    }
+    
+
+    function uploadFile(file) {
+      uploadedFilename = file.name.replace(/\.[^/.]+$/, "");
+      if (!file.type.startsWith('image/')) {
+        alert('Please upload an image file');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      loading.style.display = 'block';
+      previewContainer.style.display = 'none';
+      resultDiv.innerHTML = '';
+
+      fetch('/upload', { method: 'POST', body: formData })
+        .then(r => r.json())
+        .then(data => {
+          loading.style.display = 'none';
+
+          if (data.error) {
+            resultDiv.innerHTML = `<p style="color:#e74c3c;">Error: ${data.error}</p>`;
+            previewContainer.style.display = 'block';
+            return;
+          }
+
+          originalImage.src = data.original_image;
+          elaImage.src = data.ela_image;
+          noiseImage.src = data.noise_image;
+          overlayImage.src = data.overlay_image;
+          resetAllZooms();
+
+          previewContainer.style.display = 'block';
+
+          const predColor = (data.result === 'authentic') ? '#2ecc71' : '#e74c3c';
+
+          resultDiv.innerHTML = `
+            <h3>Analysis Results</h3>
+
+            <p><strong>Final Status:</strong>
+              <span class="badge" style="color:${data.final_color};">
+                ${data.final_emoji} ${data.final_status}
+              </span>
+            </p>
+
+            <hr style="border:0; border-top:1px solid rgba(255,255,255,0.12); margin: 12px 0;" />
+
+            <p><strong>Model Prediction:</strong>
+              <span style="color:${predColor}; font-weight:bold;">
+                ${data.result.toUpperCase()}
+              </span>
+            </p>
+
+            <p><strong>Tampered Probability:</strong> ${data.tampered_prob}%</p>
+            <p><strong>Suspicious Region Coverage:</strong> ${data.suspicious_coverage}%</p>
+
+            <p class="muted">${data.explanation}</p>
+
+            <p class="muted" style="margin-top:0.8rem;">
+              Note: Coverage is derived from ELA+noise thresholding and may be high due to compression/resizing even in authentic images.
+            </p>
+
+           <button class="upload-btn" type="button" onclick="downloadResultsPDF()">
+              Download Results
+            </button>`;
+        })
+        .catch(err => {
+          loading.style.display = 'none';
+          resultDiv.innerHTML = `<p style="color:#e74c3c;">Upload failed: ${err.message}</p>`;
+          previewContainer.style.display = 'block';
+        });
+    }
+  </script>
+
+  <!-- html2canvas for download button -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+{% endblock %}

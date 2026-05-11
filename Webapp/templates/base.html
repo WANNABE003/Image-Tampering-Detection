@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>{% block title %}Image Tampering Detector{% endblock %}</title>
+
+  {% block styles %}{% endblock %}
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <div class="logo">Image Tampering Detector</div>
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/about">About Us</a></li>
+    </ul>
+  </nav>
+
+  {% block content %}{% endblock %}
+  <footer class="site-footer">
+    <div class="footer-container">
+      <p>© 2026 Image Tampering Detector by Willie</p>
+    </div>
+  </footer>
+
+</body>
+</html>
