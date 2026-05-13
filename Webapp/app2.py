@@ -180,6 +180,27 @@ def overlay_heatmap_on_image(image_path, heatmap):
     return overlay
 
 
+def create_suspicious_highlight(image_path, mask):
+    """Creates a simple red/yellow suspicious-region highlight for non-technical users."""
+    original = cv2.imread(image_path)
+    if original is None:
+        raise ValueError("cv2 failed to read image")
+
+    if mask.shape[:2] != original.shape[:2]:
+        mask = cv2.resize(mask, (original.shape[1], original.shape[0]), interpolation=cv2.INTER_NEAREST)
+
+    binary_mask = (mask > 0).astype(np.uint8) * 255
+    highlight_layer = np.zeros_like(original)
+    highlight_layer[binary_mask > 0] = (0, 185, 255)
+
+    highlighted = cv2.addWeighted(original, 0.88, highlight_layer, 0.25, 0)
+
+    contours, _ = cv2.findContours(binary_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    cv2.drawContours(highlighted, contours, -1, (0, 140, 255), 1)
+
+    return highlighted
+
+
 def suspicious_coverage_percent(fused_gray):
     """
     Calculates percentage of suspicious pixels.
@@ -309,6 +330,7 @@ def upload_file():
         fused = hybrid_heatmap(ela_gray, noise_gray)
         overlay_bgr = overlay_heatmap_on_image(filepath, fused)
         coverage_pct, mask = suspicious_coverage_percent(fused)
+        highlight_bgr = create_suspicious_highlight(filepath, mask)
 
         orig_bgr = cv2.imread(filepath, cv2.IMREAD_COLOR)
 
@@ -316,6 +338,7 @@ def upload_file():
         ela_b64 = cv2_to_base64_png(ela_gray)
         noise_b64 = cv2_to_base64_png(noise_gray)
         overlay_b64 = cv2_to_base64_png(overlay_bgr)
+        highlight_b64 = cv2_to_base64_png(highlight_bgr)
 
     except Exception as e:
         return jsonify({"error": f"Failed to generate forensic maps: {e}"}), 500
@@ -349,6 +372,7 @@ def upload_file():
         "ela_image": ela_b64,
         "noise_image": noise_b64,
         "overlay_image": overlay_b64,
+        "highlight_image": highlight_b64,
         "explanation": explanation,
         "message": f"Saved in {today_folder}"
     }), 200

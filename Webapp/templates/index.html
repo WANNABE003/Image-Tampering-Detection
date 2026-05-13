@@ -116,9 +116,25 @@
 
   .preview-container { margin-top: 2rem; display: none; }
 
-  .comparison-container-4 {
+  .comparison-header {
+    margin-bottom: 1rem;
+  }
+
+  .comparison-header h2 {
+    color: #ecf0f1;
+    font-size: 1.35rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .comparison-header p {
+    color: #aebdca;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .comparison-stage {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 1.25rem;
     margin-bottom: 1.5rem;
   }
@@ -146,6 +162,40 @@
     text-transform: uppercase;
     letter-spacing: 0.9px;
     font-weight: 800;
+  }
+
+  .image-box .panel-caption {
+    color: #aebdca;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    margin: -0.25rem 0 0.75rem;
+  }
+
+  .evidence-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 0.85rem 0 0.15rem;
+  }
+
+  .evidence-tab {
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 999px;
+    background: rgba(24, 38, 52, 0.78);
+    color: #c8d6e2;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 0.45rem 0.75rem;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  }
+
+  .evidence-tab:hover,
+  .evidence-tab.active {
+    background: rgba(52, 152, 219, 0.22);
+    border-color: #45b7ff;
+    color: #ffffff;
   }
 
   .image-viewer {
@@ -258,8 +308,65 @@
     font-weight: 700;
   }
 
+  .confidence-block {
+    margin: 1rem 0;
+    padding: 1rem;
+    border-radius: 12px;
+    background: rgba(18, 31, 43, 0.38);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .confidence-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: #d9e6ef;
+    font-size: 0.9rem;
+    font-weight: 800;
+    margin-bottom: 0.65rem;
+  }
+
+  .confidence-track {
+    position: relative;
+    height: 16px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+
+  .confidence-authentic,
+  .confidence-tampered {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+  }
+
+  .confidence-authentic {
+    left: 0;
+    background: linear-gradient(90deg, #2ecc71, #65d98f);
+  }
+
+  .confidence-tampered {
+    right: 0;
+    background: linear-gradient(90deg, #ff8a65, #e74c3c);
+  }
+
+  .confidence-note {
+    color: #aebdca;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    margin-top: 0.65rem;
+  }
+
+  .coverage-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f1c40f, #ff8a3d, #e74c3c);
+  }
+
   @media (max-width: 900px) {
-    .comparison-container-4 { grid-template-columns: 1fr; }
+    .comparison-stage { grid-template-columns: 1fr; }
     .nav-links { gap: 1rem; font-size: 0.9rem; }
     .hero h1 { font-size: 2rem; }
     .upload-section { padding: 2rem 1rem; }
@@ -322,9 +429,15 @@
       </div>
 
       <div class="preview-container" id="preview-container">
-        <div class="comparison-container-4">
+        <div class="comparison-header">
+          <h2>Image Comparison</h2>
+          <p>Compare the uploaded image with a simple forensic highlight. Red/yellow or bright areas show suspicious editing traces.</p>
+        </div>
+
+        <div class="comparison-stage">
           <div class="image-box">
             <h3>Original Image</h3>
+            <p class="panel-caption">The uploaded image as received by the system.</p>
             <div class="image-viewer">
               <img id="original-image" class="zoomable-image" src="" alt="Original" />
             </div>
@@ -332,43 +445,24 @@
               <button class="zoom-btn" type="button" data-action="out" title="Zoom out">-</button>
               <span class="zoom-value">100%</span>
               <button class="zoom-btn" type="button" data-action="in" title="Zoom in">+</button>
-              <button class="zoom-btn" type="button" data-action="reset" title="Reset zoom">1x</button>
             </div>
           </div>
           <div class="image-box">
-            <h3>ELA Analysis</h3>
+            <h3 id="evidence-title">Suspicious Difference Highlight</h3>
+            <p class="panel-caption" id="evidence-caption">Heatmap overlay combines ELA and noise evidence on top of the original image.</p>
             <div class="image-viewer">
-              <img id="ela-image" class="zoomable-image" src="" alt="ELA" />
+              <img id="evidence-image" class="zoomable-image" src="" alt="Suspicious difference highlight" />
             </div>
-            <div class="zoom-controls" data-target="ela-image">
+            <div class="evidence-tabs" aria-label="Evidence view">
+              <button class="evidence-tab active" type="button" data-view="highlight">Highlight</button>
+              <button class="evidence-tab" type="button" data-view="overlay">Overlay</button>
+              <button class="evidence-tab" type="button" data-view="ela">ELA</button>
+              <button class="evidence-tab" type="button" data-view="noise">Noise</button>
+            </div>
+            <div class="zoom-controls" data-target="evidence-image">
               <button class="zoom-btn" type="button" data-action="out" title="Zoom out">-</button>
               <span class="zoom-value">100%</span>
               <button class="zoom-btn" type="button" data-action="in" title="Zoom in">+</button>
-              <button class="zoom-btn" type="button" data-action="reset" title="Reset zoom">1x</button>
-            </div>
-          </div>
-          <div class="image-box">
-            <h3>Noise Residual</h3>
-            <div class="image-viewer">
-              <img id="noise-image" class="zoomable-image" src="" alt="Noise Residual" />
-            </div>
-            <div class="zoom-controls" data-target="noise-image">
-              <button class="zoom-btn" type="button" data-action="out" title="Zoom out">-</button>
-              <span class="zoom-value">100%</span>
-              <button class="zoom-btn" type="button" data-action="in" title="Zoom in">+</button>
-              <button class="zoom-btn" type="button" data-action="reset" title="Reset zoom">1x</button>
-            </div>
-          </div>
-          <div class="image-box">
-            <h3>ELA + Noise Heatmap Overlay</h3>
-            <div class="image-viewer">
-              <img id="overlay-image" class="zoomable-image" src="" alt="Heatmap Overlay" />
-            </div>
-            <div class="zoom-controls" data-target="overlay-image">
-              <button class="zoom-btn" type="button" data-action="out" title="Zoom out">-</button>
-              <span class="zoom-value">100%</span>
-              <button class="zoom-btn" type="button" data-action="in" title="Zoom in">+</button>
-              <button class="zoom-btn" type="button" data-action="reset" title="Reset zoom">1x</button>
             </div>
           </div>
         </div>
@@ -385,9 +479,9 @@
     const previewContainer = document.getElementById('preview-container');
 
     const originalImage = document.getElementById('original-image');
-    const elaImage = document.getElementById('ela-image');
-    const noiseImage = document.getElementById('noise-image');
-    const overlayImage = document.getElementById('overlay-image');
+    const evidenceImage = document.getElementById('evidence-image');
+    const evidenceTitle = document.getElementById('evidence-title');
+    const evidenceCaption = document.getElementById('evidence-caption');
 
     const resultDiv = document.getElementById('result');
     const loading = document.getElementById('loading');
@@ -395,6 +489,26 @@
     const minZoom = 1;
     const maxZoom = 3;
     const zoomStep = 0.25;
+    let currentAnalysisImages = {};
+
+    const evidenceDetails = {
+      highlight: {
+        title: 'Suspicious Difference Highlight',
+        caption: 'Red/yellow areas = suspicious editing traces. This view is designed to be easy to understand without technical knowledge.'
+      },
+      overlay: {
+        title: 'ELA + Noise Overlay',
+        caption: 'Bright or strongly colored areas = suspicious editing traces. These regions have unusual ELA/noise patterns compared with the rest of the image.'
+      },
+      ela: {
+        title: 'ELA Difference Map',
+        caption: 'Bright areas = different compression traces. This may happen when part of an image was edited, pasted, or saved differently.'
+      },
+      noise: {
+        title: 'Noise Residual Map',
+        caption: 'Bright areas = unusual image noise. Edited regions can have noise patterns that do not match nearby areas.'
+      }
+    };
 
     uploadArea.addEventListener('dragover', (e) => {
       e.preventDefault();
@@ -449,8 +563,21 @@
     }
 
     function resetAllZooms() {
-      ['original-image', 'ela-image', 'noise-image', 'overlay-image'].forEach((imageId) => {
+      ['original-image', 'evidence-image'].forEach((imageId) => {
         setImageZoom(imageId, 1);
+      });
+    }
+
+    function setEvidenceView(viewName) {
+      if (!currentAnalysisImages[viewName]) return;
+
+      evidenceImage.src = currentAnalysisImages[viewName];
+      evidenceTitle.textContent = evidenceDetails[viewName].title;
+      evidenceCaption.textContent = evidenceDetails[viewName].caption;
+      setImageZoom('evidence-image', 1);
+
+      document.querySelectorAll('.evidence-tab').forEach((button) => {
+        button.classList.toggle('active', button.dataset.view === viewName);
       });
     }
 
@@ -469,6 +596,12 @@
         } else {
           setImageZoom(imageId, 1);
         }
+      });
+    });
+
+    document.querySelectorAll('.evidence-tab').forEach((button) => {
+      button.addEventListener('click', () => {
+        setEvidenceView(button.dataset.view);
       });
     });
 
@@ -603,23 +736,51 @@
           }
 
           originalImage.src = data.original_image;
-          elaImage.src = data.ela_image;
-          noiseImage.src = data.noise_image;
-          overlayImage.src = data.overlay_image;
+          currentAnalysisImages = {
+            highlight: data.highlight_image || data.overlay_image,
+            overlay: data.overlay_image,
+            ela: data.ela_image,
+            noise: data.noise_image
+          };
+          setEvidenceView('highlight');
           resetAllZooms();
 
           previewContainer.style.display = 'block';
 
           const predColor = (data.result === 'authentic') ? '#2ecc71' : '#e74c3c';
+          const authenticProb = Number(data.authentic_prob || 0).toFixed(2);
+          const tamperedProb = Number(data.tampered_prob || 0).toFixed(2);
+          const suspiciousCoverage = Number(data.suspicious_coverage || 0).toFixed(2);
 
           resultDiv.innerHTML = `
             <h3>Analysis Results</h3>
 
-            <p><strong>Final Status:</strong>
-              <span class="badge" style="color:${data.final_color};">
-                ${data.final_emoji} ${data.final_status}
-              </span>
-            </p>
+            <div class="confidence-block">
+              <div class="confidence-labels">
+                <span>Authentic ${authenticProb}%</span>
+                <span>Tampered ${tamperedProb}%</span>
+              </div>
+              <div class="confidence-track" aria-label="Model confidence bar">
+                <div class="confidence-authentic" style="width:${authenticProb}%;"></div>
+                <div class="confidence-tampered" style="width:${tamperedProb}%;"></div>
+              </div>
+              <p class="confidence-note">
+                This bar shows the model prediction confidence. The forensic highlight image shows suspicious visual traces separately.
+              </p>
+            </div>
+
+            <div class="confidence-block">
+              <div class="confidence-labels">
+                <span>Suspicious Region Coverage</span>
+                <span>Image Area</span>
+              </div>
+              <div class="confidence-track" aria-label="Suspicious region coverage bar">
+                <div class="coverage-fill" style="width:${suspiciousCoverage}%;"></div>
+              </div>
+              <p class="confidence-note">
+                This bar shows how much of the image was highlighted as suspicious by the ELA + noise analysis.
+              </p>
+            </div>
 
             <hr style="border:0; border-top:1px solid rgba(255,255,255,0.12); margin: 12px 0;" />
 
@@ -629,8 +790,11 @@
               </span>
             </p>
 
-            <p><strong>Tampered Probability:</strong> ${data.tampered_prob}%</p>
-            <p><strong>Suspicious Region Coverage:</strong> ${data.suspicious_coverage}%</p>
+            <p><strong>Final Status:</strong>
+              <span class="badge" style="color:${data.final_color};">
+                ${data.final_emoji} ${data.final_status}
+              </span>
+            </p>
 
             <p class="muted">${data.explanation}</p>
 
