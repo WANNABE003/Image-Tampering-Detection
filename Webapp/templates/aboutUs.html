@@ -3,101 +3,7 @@
 {% block title %}About Us - Image Tampering Detector{% endblock %}
 
 {% block styles %}
-<style>
-    * { margin:0; padding:0; box-sizing:border-box; }
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: linear-gradient(135deg, rgba(44,62,80,0.95) 0%, rgba(52,73,94,0.95) 100%);
-      color: #ecf0f1;
-      min-height: 100vh;
-    }
-
-    .navbar {
-      background-color: #1a1a1a;
-      padding: 1rem 2rem;
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
-    }
-
-    .logo { font-size: 1.2rem; font-weight: 600; }
-    .nav-links { display:flex; gap:2rem; list-style:none; }
-    .nav-links a { color:#b0b0b0; text-decoration:none; transition:0.3s; }
-    .nav-links a:hover { color:#fff; }
-
-    .container { max-width: 1000px; margin: 0 auto; padding: 3rem 2rem; }
-
-    .card {
-      background-color: #2c3e50;
-      border: 2px solid #34495e;
-      border-radius: 15px;
-      padding: 2rem;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-    }
-
-    h1 { font-size: 2rem; margin-bottom: 1rem; color:#ecf0f1; }
-    h2 { font-size: 1.2rem; margin-top: 1.5rem; margin-bottom: 0.5rem; color:#3498db; }
-    p { color:#bdc3c7; line-height: 1.7; margin-bottom: 0.8rem; }
-
-    .badge {
-      display:inline-block;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.15);
-      font-weight: 700;
-      margin-right: 8px;
-    }
-
-    .back-btn {
-      display:inline-block;
-      margin-top: 1.5rem;
-      background:#3498db;
-      color:white;
-      padding: 10px 18px;
-      border-radius: 8px;
-      text-decoration:none;
-      transition:0.3s;
-    }
-    .back-btn:hover { background:#2980b9; }
-
-    @media (max-width: 768px) {
-      .nav-links { gap: 1rem; font-size: 0.95rem; }
-      .container { padding: 2rem 1rem; }
-    }
-
-    .site-footer {
-    margin-top: 3rem;
-    background-color: #111;
-    border-top: 1px solid rgba(255,255,255,0.1);
-    padding: 1.6rem 1rem;
-    text-align: center;
-    }
-
-    .footer-container { max-width: 1200px; margin: 0 auto; }
-
-    .site-footer p {
-    color: #95a5a6;
-    font-size: 0.85rem;
-    line-height: 1.6;
-    }
-
-    .footer-note {
-    margin-top: 0.4rem;
-    font-style: italic;
-    opacity: 0.85;
-    }
-    .about-image {
-    display: block;
-    margin: 2rem auto;
-    max-width: 80%;
-    height: auto;
-    border-radius: 12px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.35);
-    }
-
-  </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}" />
 {% endblock %}
 
 {% block content %}
@@ -109,25 +15,30 @@
         alt="Digital image forensic analysis example"
         class="about-image"
       />
+
       <p>
-        I am a university student developing an Image Tampering Detector as part of an final year project. This web application is designed to help users check whether an uploaded image may have been manipulated or altered.
-The system combines a deep learning model (a fine-tuned ResNet50 network) with classical digital forensic techniques such as Error Level Analysis (ELA) and noise pattern analysis. By integrating both approaches, the application aims to provide results that are easy to understand for general users while still being technically meaningful.
+        I am a university student developing an Image Tampering Detector as part of a final year project. This web application is designed to help users check whether an uploaded image may have been manipulated or altered.
+      </p>
+      <p>
+        The system uses ResNet50 as a feature extractor and an SVM to classify the image. ELA and noise analysis provide supporting visual information that helps users interpret the result.
       </p>
 
       <h2>How it works</h2>
-      <p><span class="badge">Model</span>Predicts whether the image is <b>Authentic</b> or <b>Tampered</b> and provides a probability.</p>
-      <p><span class="badge">Forensics</span>Generates ELA and noise maps and estimates suspicious region coverage which helps with interpretation.</p>
-      <p><span class="badge">Final Status</span>Combines both signals percentage to give a badge whether is the image suspicious or not:</p>
-      <p>🟢 Likely Authentic · 🔴 Likely Tampered · 🟡 Inconclusive </p>
+      <p><span class="badge">Model</span>Predicts whether the image is authentic or tampered and provides a probability.</p>
+      <p><span class="badge">Forensics</span>Generates ELA and noise maps and estimates suspicious-region coverage to support interpretation.</p>
+      <p><span class="badge">Final Status</span>Displays one of the following classification results:</p>
+      <p>
+        <span class="status-badge status-tampered">Tampering Detected</span>
+        <span class="status-badge status-authentic">No Tampering Detected</span>
+      </p>
 
       <h2>Important Disclaimer</h2>
       <p>
-       Although the system is carefully designed, it is still a research prototype and may occasionally produce inaccurate or inconclusive results. Certain image operations such as compression, resizing, filtering, or screenshots can affect forensic signals and lead to uncertainty.
-I sincerely apologize for any inconvenience caused by incorrect predictions and encourage users to treat the results as supportive evidence rather than definitive proof.
-Thank you for using this application and for supporting this project.
+        Although the system is carefully designed, it is still a research prototype and may occasionally produce inaccurate results. Image operations such as compression, resizing, filtering or screenshots can affect forensic signals and create uncertainty. Users should treat the results as supporting evidence rather than definitive proof.
       </p>
+      <p>Thank you for using this application and for supporting this project.</p>
 
-      <a class="back-btn" href="/">← Back to Home</a>
+      <a class="back-btn" href="/">&larr; Back to Home</a>
     </div>
   </div>
 {% endblock %}

@@ -1,0 +1,18 @@
+{
+  "model_version": "v3_grouped_calibrated_with_celebdf",
+  "tampered_probability_threshold": 0.5300000000000001,
+  "selected_C": 1,
+  "calibration_method": "sigmoid",
+  "split_strategy": "source-group-aware train/validation/test split",
+  "face_datasets": [
+    "CelebDF",
+    "CelebHQ-FM",
+    "FFHQ-FM"
+  ],
+  "use_celebdf": true,
+  "casia_feature_extractor": "output\\Models\\casia_resnet50_feature_extractor_final.pth",
+  "image_size": [
+    224,
+    224
+  ]
+}

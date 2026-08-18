@@ -1,0 +1,14 @@
+{
+  "pipeline": "face crop -> resize -> ELA -> ResNet18 -> StandardScaler -> KNN",
+  "ela_jpeg_quality": 95,
+  "image_size": [
+    224,
+    224
+  ],
+  "feature_dimension": 512,
+  "neighbors": 101,
+  "distance": "correlation",
+  "test_accuracy": 0.8308137664844001,
+  "test_balanced_accuracy": 0.6592122381459367,
+  "test_macro_f1": 0.6612869409858151
+}

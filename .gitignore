@@ -1,6 +1,10 @@
 ImageTamperingProject/datasets/
 ImageTamperingProject/output/
+ImageTamperingProject/testing/
 Webapp/uploads/
+Webapp/ModelsTest/
+outputs/
+tmp/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/

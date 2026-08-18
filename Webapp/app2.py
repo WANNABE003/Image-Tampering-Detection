@@ -120,7 +120,7 @@ def normalize(img):
 # =========================
 # Forensics maps (UPDATED TO MATCH IPYNB)
 # =========================
-def generate_ela_image(image_path, quality=90, gamma=0.3):
+def generate_ela_image(image_path, quality=90, gamma=0.7):
     """
     Generates ELA using BytesIO buffer and Gamma correction 
     to control intensity, exactly as per your snippet.
@@ -325,7 +325,7 @@ def upload_file():
 
     # Forensics (Using new functions from your ipynb)
     try:
-        ela_gray = generate_ela_image(filepath, quality=90, gamma=0.3)
+        ela_gray = generate_ela_image(filepath, quality=90, gamma=0.7)
         noise_gray = generate_noise_image(filepath)
         fused = hybrid_heatmap(ela_gray, noise_gray)
         overlay_bgr = overlay_heatmap_on_image(filepath, fused)
